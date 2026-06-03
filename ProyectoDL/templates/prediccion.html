@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identificador de emociones</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <main class="page">
+        <section class="hero">
+            <div class="hero-copy">
+                <span class="eyebrow">Deep Learning · CNN con varias capas</span>
+                <h1>Identificador de emociones en imágenes</h1>
+                <p>
+                    Sube una imagen facial y el modelo intentará clasificarla como <strong>angry</strong>,
+                    <strong>fearful</strong>, <strong>happy</strong>, <strong>sad</strong> o <strong>surprised</strong>.
+                </p>
+                <ul class="chips" aria-label="Emociones soportadas">
+                    <li>Angry</li>
+                    <li>Fearful</li>
+                    <li>Happy</li>
+                    <li>Sad</li>
+                    <li>Surprised</li>
+                </ul>
+            </div>
+
+            <div class="panel">
+                <form action="/predict" method="post" enctype="multipart/form-data" class="upload-form">
+                    <label for="image" class="upload-box">
+                        <span class="upload-title">Subir imagen</span>
+                        <span class="upload-subtitle">JPG, JPEG o PNG</span>
+                        <input type="file" id="image" name="image" accept="image/*" required>
+                    </label>
+                    <button type="submit" class="button">Analizar emoción</button>
+                </form>
+
+                {% if error %}
+                <div class="alert alert-error">{{ error }}</div>
+                {% endif %}
+
+                {% if result %}
+                <div class="result">
+                    <span class="result-label">Predicción</span>
+                    <h2>{{ result }}</h2>
+                    <p>Confianza: {{ confidence }}</p>
+                </div>
+                {% endif %}
+
+                {% if preview_image %}
+                <div class="preview">
+                    <img src="data:{{ preview_mime or 'image/jpeg' }};base64,{{ preview_image }}" alt="Imagen subida">
+                </div>
+                {% endif %}
+
+                {% if top_predictions %}
+                <div class="ranking">
+                    <h3>Top 3 predicciones</h3>
+                    <ul>
+                        {% for name, prob in top_predictions %}
+                        <li><span>{{ name }}</span><strong>{{ prob }}</strong></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+</body>
+</html>
